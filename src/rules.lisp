@@ -1,8 +1,10 @@
-(in-package #:canvas-protocol)
+(in-package #:theme-protocol)
 
-;;; The theme as data (0.11.0, canvas-protocol#49), 2 of 6: which token applies.
+;;; Which token applies.
 ;;;
-;;; The decision is a logic-protocol (Datalog) program, one per theme.
+;;; The decision is a logic-protocol (Datalog) program, one per theme. The same rules as
+;;; text, for an end that is not Lisp: cl-stack docs/capabilities/theme.md, "The rules as
+;;; text"; vectors/component-style.json tests a reading of it.
 ;;;
 ;;; Base relations, from the theme:
 ;;;   (:style component variant state property token)

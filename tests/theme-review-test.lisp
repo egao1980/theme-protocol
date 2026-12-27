@@ -1,4 +1,4 @@
-(in-package #:canvas-protocol/tests)
+(in-package #:theme-protocol/tests)
 
 ;;; 0.11.0 (canvas-protocol#49): what the independent review of the theme API found.
 ;;; The contract's own tests are in theme-data-test.lisp.
@@ -12,29 +12,6 @@
 
 (defun %css-of (kind value)
   (theme-css-value (%one-token kind value) :x))
-
-;;; 1. The checksum describes the bytes that are served
-
-(deftest theme-review-checksum
-  (let ((recorded (cdr (assoc "canvas.css" (recorded-sums) :test #'string=))))
-    (testing "a derived theme has its own checksum"
-      (let ((*canvas-theme* (derive-theme *default-theme*
-                                          :tokens (list (make-theme-token
-                                                         :accent :color (parse-theme-color "#ff0000"))))))
-        (ok (string= (sha256-hex (asset-bytes "canvas.css")) (asset-sha256 "canvas.css")))
-        (ok (string/= recorded (asset-sha256 "canvas.css")))
-        (ok (string= (asset-sha256 "canvas.css") (getf (asset-info "canvas.css") :sha256)))
-        (ok (string= (cdr (assoc "htmx.min.js" (recorded-sums) :test #'string=))
-                     (asset-sha256 "htmx.min.js"))
-            "another asset keeps the recorded sum")))
-    (testing "any theme with a THEME-STYLESHEET method"
-      (let ((*canvas-theme* :test-theme))
-        (ok (string= (sha256-hex (theme-stylesheet :test-theme)) (asset-sha256 "canvas.css")))))
-    (testing "the default sheet has the recorded one"
-      (ok (string= recorded (asset-sha256 "canvas.css")))
-      (ok (string= recorded (getf (asset-info "canvas.css") :sha256)))
-      (let ((*canvas-theme* *default-theme*))
-        (ok (string= recorded (asset-sha256 "canvas.css")))))))
 
 ;;; 2. A theme is immutable
 
@@ -79,16 +56,16 @@
 (deftest theme-review-values-are-fresh
   (dolist (name '(:pad :font :shadow))
     (let* ((th (%mutable-probe))
-           (css (theme-token-css th)))
+           (css (%tokens-css th)))
       (dolist (scheme '(:light :dark))
         (%spoil (theme-value th name :scheme scheme))
-        (ok (string= css (ignore-errors (theme-token-css th))) (format nil "THEME-VALUE ~S ~S" name scheme)))))
+        (ok (string= css (ignore-errors (%tokens-css th))) (format nil "THEME-VALUE ~S ~S" name scheme)))))
   (dolist (name '(:pad :font :shadow))
     (let* ((th (%mutable-probe))
-           (css (theme-token-css th)))
+           (css (%tokens-css th)))
       (%spoil (theme-token-light (find-theme-token th name)))
       (%spoil (theme-token-dark (find-theme-token th name)))
-      (ok (string= css (ignore-errors (theme-token-css th))) (format nil "the token readers, ~S" name))))
+      (ok (string= css (ignore-errors (%tokens-css th))) (format nil "the token readers, ~S" name))))
   (testing "the document shares no string with the theme"
     (let* ((th (%mutable-probe))
            (json (theme-json th))
@@ -303,21 +280,6 @@
       (ok (typep (parse-theme-json (version "1e0")) 'theme))
       (dolist (other '("1.5" "2" "\"1\"" "null" "[1]"))
         (ok (%theme-message (lambda () (parse-theme-json (version other)))) other)))))
-
-(deftest theme-sheet-is-built-once
-  ;; a theme is immutable, so its sheet and the sum are kept
-  (let* ((theme (derive-theme *default-theme*
-                              :tokens (list (make-theme-token :radius :length 3))))
-         (*canvas-theme* theme)
-         (sheet (theme-stylesheet theme)))
-    (ok (eq sheet (theme-stylesheet theme)))
-    (ok (eq sheet (asset-octets "canvas.css")) "not copied, as ASSET-OCTETS says")
-    (ok (eq (asset-sha256 "canvas.css") (asset-sha256 "canvas.css")))
-    (ok (string= (sha256-hex sheet) (asset-sha256 "canvas.css")))
-    (let ((copy (asset-bytes "canvas.css")))
-      (ok (not (eq copy sheet)) "ASSET-BYTES copies")
-      (fill copy 0)
-      (ok (string= (sha256-hex (asset-bytes "canvas.css")) (asset-sha256 "canvas.css"))))))
 
 (deftest theme-normal-is-never-masked
   ;; :NORMAL is always active

@@ -1,14 +1,14 @@
-(in-package #:canvas-protocol)
+(in-package #:theme-protocol)
 
-;;; The theme as data (0.11.0, canvas-protocol#49), 4 of 6: the default theme.
+;;; The default theme.
 ;;;
-;;; The look of assets/canvas.css. The token rules of the sheet are generated from
-;;; here (theme-css.lisp); the style facts are checked against its rules by
-;;; tests/theme-data-test.lisp. Lengths are CSS pixels, times seconds.
+;;; The look of canvas-protocol's assets/canvas.css. The token rules of the sheet are
+;;; generated from here, and canvas-protocol's tests check the style facts against its
+;;; rules: a change here is a change there. Lengths are CSS pixels, times seconds.
 ;;;
-;;; 0.14.0 (#52): the facts cover every component, so a backend that draws its own
-;;; widgets writes no colour and no measure itself. What a fact cannot say is in the
-;;; README ("The facts of a component").
+;;; The facts cover every component, so a backend that draws its own widgets writes no
+;;; colour and no measure itself. What a fact cannot say is in canvas-protocol's README
+;;; ("The facts of a component").
 
 (defun %rgb (integer &optional (alpha 1))
   (make-theme-color (ldb (byte 8 16) integer) (ldb (byte 8 8) integer) (ldb (byte 8 0) integer)

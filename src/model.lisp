@@ -1,6 +1,6 @@
-(in-package #:canvas-protocol)
+(in-package #:theme-protocol)
 
-;;; The theme as data (0.11.0, canvas-protocol#49), 3 of 6: the theme object.
+;;; The theme object.
 ;;;
 ;;; A THEME is immutable and checked when made. Its style program is built then
 ;;; too, so many threads may read one theme.
@@ -19,11 +19,10 @@
                :documentation "The components of the facts, in first-appearance order.")
    (program :initarg :program :reader %theme-program
             :documentation "The logic-protocol program that decides which token applies.")
-   (sheet :initform nil :accessor %theme-sheet
-          :documentation "What THEME-STYLESHEET keeps: NIL or (canvas.css octets sha256)."))
+   (annotations :initform '() :accessor %theme-annotations
+                :documentation "An alist, never changed in place: see THEME-ANNOTATION."))
   (:documentation "Design tokens and the facts that give them to components (MAKE-THEME,
-DERIVE-THEME). Immutable: the readers return fresh lists. As *CANVAS-THEME* it is served
-as canvas.css."))
+DERIVE-THEME). Immutable: the readers return fresh lists."))
 
 (defun theme-tokens (theme)
   "THEME's THEME-TOKENs in order, a fresh list."

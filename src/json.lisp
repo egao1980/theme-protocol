@@ -1,6 +1,6 @@
-(in-package #:canvas-protocol)
+(in-package #:theme-protocol)
 
-;;; The theme as data (0.11.0, canvas-protocol#49), 6 of 6: the JSON form.
+;;; The JSON form.
 ;;;
 ;;; {"format":"canvas-theme","version":1,"name":...,"tokens":[...],"states":[...],
 ;;;  "masks":[[...]],"styles":[[...]]}. Names are keywords in lower case. Trees for

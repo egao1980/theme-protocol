@@ -1,11 +1,11 @@
-(in-package #:canvas-protocol)
+(in-package #:theme-protocol)
 
-;;; The theme as data (0.11.0, canvas-protocol#49), 1 of 6: values and tokens.
+;;; Values and tokens.
 ;;; Contract: cl-stack docs/capabilities/canvas.md, "canvas-protocol 0.11.0".
 ;;;
 ;;; A token has a kind; the kind fixes the Lisp shape of its value
 ;;; (*THEME-KIND-TYPES*), its CSS text (%KIND-CSS) and its JSON form
-;;; (theme-json.lisp). The constructors signal TYPE-ERROR for a wrong value.
+;;; (json.lisp). The constructors signal TYPE-ERROR for a wrong value.
 
 ;;; Numbers as CSS text
 
