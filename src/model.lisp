@@ -55,6 +55,18 @@ rule added to it changes THEME, so add yours to a LOGIC-PROTOCOL:COPY-PROGRAM of
     (format stream "~S ~D tokens, ~D styles" (theme-name theme)
             (length (%theme-tokens theme)) (length (%theme-styles theme)))))
 
+(defun theme-annotation (theme key)
+  "What a user keeps with THEME under KEY, compared with EQ, or NIL: data worked out from the
+theme, which stays right because a theme never changes. Not part of the theme: a derived theme
+has none and THEME-JSON does not write it. When two threads set one at the same time, one of
+the two may be lost."
+  (cdr (assoc key (%theme-annotations theme) :test #'eq)))
+
+(defun (setf theme-annotation) (value theme key)
+  (setf (%theme-annotations theme)
+        (acons key value (remove key (%theme-annotations theme) :key #'car :test #'eq)))
+  value)
+
 (defun %keywords-p (object length)
   (and (%list-of-p object #'keywordp) (= length (length object))))
 
@@ -205,16 +217,19 @@ active STATES. A state THEME lacks signals CANVAS-THEME-ERROR."
 (defun component-style (theme component &key states (variant :base))
   "A plist of property and token name: what THEME says of COMPONENT in VARIANT while
 STATES (in any order) are active. Properties come in the order of the theme's facts.
-An unknown component gives NIL, an unknown variant the base's style; a state THEME
-lacks signals CANVAS-THEME-ERROR."
-  (let ((answers (logic-protocol:query
-                  (%theme-program theme) (list :applies component '?property '?token)
-                  :assume (theme-style-assumptions theme component :states states :variant variant)))
-        (properties (remove-duplicates (loop for fact in (%theme-styles theme)
-                                             when (eq (first fact) component)
-                                               collect (fourth fact))
-                                       :from-end t)))
-    (loop for property in properties
-          for answer = (find property answers :key (lambda (answer) (cdr (assoc '?property answer))))
-          when answer
-            append (list property (cdr (assoc '?token answer))))))
+An unknown component, or NIL as WIDGET-THEME gives it, gives NIL, an unknown variant the
+base's style; a state THEME lacks signals CANVAS-THEME-ERROR."
+  (let ((assumptions (theme-style-assumptions theme component :states states :variant variant)))
+    (when component
+      (let ((answers (logic-protocol:query
+                      (%theme-program theme) (list :applies component '?property '?token)
+                      :assume assumptions))
+            (properties (remove-duplicates (loop for fact in (%theme-styles theme)
+                                                 when (eq (first fact) component)
+                                                   collect (fourth fact))
+                                           :from-end t)))
+        (loop for property in properties
+              for answer = (find property answers
+                                 :key (lambda (answer) (cdr (assoc '?property answer))))
+              when answer
+                append (list property (cdr (assoc '?token answer))))))))

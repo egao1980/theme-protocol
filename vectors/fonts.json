@@ -1,1 +1,13 @@
-{}
+{"format":"theme-fonts","version":1,
+"generic":["system-ui","ui-sans-serif","ui-serif","ui-monospace","sans-serif","serif","monospace"],
+"rows":[
+{"note":"the first that is installed","families":["Segoe UI","Roboto"],"installed":["Roboto","Segoe UI"],"platform":"windows","use":"Segoe UI"},
+{"note":"the list's order, not the system's","families":["Roboto","Segoe UI"],"installed":["Segoe UI","Roboto"],"platform":"windows","use":"Roboto"},
+{"note":"one that is missing is passed over","families":["Inter","Roboto"],"installed":["Roboto"],"platform":"linux","use":"Roboto"},
+{"note":"without case","families":["segoe ui"],"installed":["Segoe UI"],"platform":"windows","use":"Segoe UI"},
+{"note":"a generic name always exists","families":["system-ui","Segoe UI"],"installed":["Segoe UI"],"platform":"windows","use":"system-ui"},
+{"note":"a generic name after one that is missing","families":["Menlo","monospace"],"installed":["Consolas"],"platform":"windows","use":"monospace"},
+{"note":"an Apple name on another platform","families":["-apple-system","Roboto"],"installed":["Roboto"],"platform":"linux","use":"Roboto"},
+{"note":"an Apple name on Apple's","families":["-apple-system","Roboto"],"installed":["Roboto"],"platform":"apple","use":"-apple-system"},
+{"note":"none: the platform's UI font","families":["Inter","Fira Code"],"installed":["Segoe UI"],"platform":"windows","use":null}
+]}

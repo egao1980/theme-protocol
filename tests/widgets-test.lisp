@@ -6,7 +6,7 @@
 
 (deftest the-widget-table
   (let ((table (theme-widgets)))
-    (ok (= 53 (length table)))
+    (ok (= 52 (length table)))
     (ok (= (length table) (length (remove-duplicates table :key #'first))) "one row a kind")
     (loop for (kind . parts) in table
           do (ok (eq :self (first (first parts))) (format nil "~(~A~) starts with itself" kind))

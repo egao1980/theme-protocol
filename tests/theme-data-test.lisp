@@ -7,6 +7,12 @@
 
 (defvar *theme-sink* nil "Keeps a call's value alive so the compiler cannot drop the call.")
 
+(defun s+ (&rest strings)
+  (apply #'concatenate 'string strings))
+
+(defun contains (needle haystack)
+  (and (search needle haystack) t))
+
 (defun %theme-fixture-path (name)
   (asdf:system-relative-pathname "theme-protocol" (concatenate 'string "tests/fixtures/" name)))
 
